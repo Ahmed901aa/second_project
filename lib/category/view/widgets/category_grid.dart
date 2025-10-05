@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+import 'package:second_project/shared/app_theme.dart';
+import 'package:second_project/category/view/widgets/category_item.dart';
+import 'package:second_project/category/data/models/category_model.dart';
+
+class CategoryGrid extends StatelessWidget {
+  const CategoryGrid({super.key, required this.onCategorySelected});
+
+  final void Function(CategoryModel) onCategorySelected;
+
+  @override
+  Widget build(BuildContext context) {
+    List<CategoryModel> categories = [
+      CategoryModel(
+        id: 'sports',
+        name: 'Sports',
+        imageName: 'ball',
+        color: Color(0xFFC91C22),
+      ),
+      CategoryModel(
+        id: 'business',
+        name: 'Business',
+        imageName: 'bussines',
+        color: Color(0xFFC91C22),
+      ),
+      CategoryModel(
+        id: 'environment',
+        name: 'Environment',
+        imageName: 'environment',
+        color: Color(0xFFC91C22),
+      ),
+      CategoryModel(
+        id: 'health',
+        name: 'Health',
+        imageName: 'health',
+        color: Color(0xFFC91C22),
+      ),
+      CategoryModel(
+        id: 'politics',
+        name: 'Politics',
+        imageName: 'Politics',
+        color: Color(0xFFC91C22),
+      ),
+      CategoryModel(
+        id: 'science',
+        name: 'Science',
+        imageName: 'science',
+        color: Color(0xFFC91C22),
+      ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              'Pick your category of interest',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(color: AppTheme.navy),
+            ),
+          ),
+          Expanded(
+            child: GridView.builder(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisExtent: 150,
+                crossAxisSpacing: 24,
+                mainAxisSpacing: 24,
+              ),
+              itemCount: categories.length,
+              itemBuilder: (_, index) {
+                final category = categories[index];
+                return GestureDetector(
+                  onTap: () => onCategorySelected(category),
+                  child: CategoryItem(category: category, index: index),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
