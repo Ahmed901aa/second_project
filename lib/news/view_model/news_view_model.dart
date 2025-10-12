@@ -1,29 +1,27 @@
-import 'package:flutter/material.dart';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:second_project/news/data/repository/news_repository.dart';
+import 'package:second_project/news/view_model/news_state.dart';
 import 'package:second_project/sources/service_locator.dart';
-import 'package:second_project/sources/data/models/news_respones/article.dart';
 
-class NewsViewModel with ChangeNotifier{
-   final NewsRepository  newsRepository;
 
-   NewsViewModel()
-   : newsRepository = NewsRepository(newsDataSource: ServiceLocator.newsDataSource);
-  
-  List<Article> newsList =[];
-  bool isloding = false;
-  String? errorMassage;
 
-  Future<void> getNews(String sourceId)async{
-    isloding = true;
-    notifyListeners();
-    try{
-     newsList = await newsRepository.getNews(sourceId);
-     
-    }
-    catch(error){
-      errorMassage = error.toString();
-    }
-    isloding = false;
-    notifyListeners();
+class NewsViewModel extends Cubit<NewsState> {
+ late final NewsRepository newsRepository;
+  NewsViewModel()
+  : super(NewsInitial()){
+    newsRepository = NewsRepository(newsDataSource: ServiceLocator.newsDataSource);
   }
-} 
+  Future<void> getNews(String sourceId)async{
+    emit(GetNewsLoading());
+    try{
+      final news = await newsRepository.getNews(sourceId);
+      emit(GetNewsSuccess(news));
+    }catch(error){
+      emit(GetNewsError(error.toString()));
+    }
+  }
+  }
+
+
+

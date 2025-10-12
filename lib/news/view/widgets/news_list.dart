@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:second_project/news/view_model/news_state.dart';
 import 'package:second_project/news/view_model/news_view_model.dart';
 import 'package:second_project/news/view/widgets/news_item.dart';
 import 'package:second_project/shared/widgets/error_indicator.dart';
@@ -20,23 +21,26 @@ class _NewsListState extends State<NewsList> {
   final viewModel = NewsViewModel();
 
   
-
   @override
   Widget build(BuildContext context) {
     viewModel.getNews(widget.sourceId);
-    return ChangeNotifierProvider(
+
+    return BlocProvider(
       create: (_) => viewModel..getNews(widget.sourceId),
-      child: Consumer<NewsViewModel>(
-        builder: (_, viewModel, __) {
-          if (viewModel.isloding) {
+      child: BlocBuilder<NewsViewModel, NewsState>(
+        builder: (context, state) {
+          if (state is GetNewsLoading) {
             return const LodingIndicator();
-          } else if (viewModel.errorMassage != null) {
-            return ErrorIndicator(viewModel.errorMassage!);
+          } else if (state is GetNewsError) {
+            return ErrorIndicator(state.massage);
+          } else if (state is GetNewsSuccess) {
+            return ListView.builder(
+              itemBuilder: (_, index) => NewsItem(state.news[index]),
+              itemCount: state.news.length,
+            );
+          }else{
+            return const SizedBox();
           }
-          return ListView.builder(
-            itemBuilder: (_, index) => NewsItem(viewModel.newsList[index]),
-            itemCount: viewModel.newsList.length,
-          );
         },
       ),
     );

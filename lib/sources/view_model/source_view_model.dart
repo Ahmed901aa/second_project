@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:second_project/sources/data/data_source/sources_api_data_source.dart';
 import 'package:second_project/sources/data/models/news_respones/source.dart';
 import 'package:second_project/sources/data/repository/sources_repositort.dart';
 import 'package:second_project/sources/service_locator.dart';
+import 'package:second_project/sources/view_model/source_state.dart';
 
-class SourceViewModel with ChangeNotifier {
+
+class SourceViewModel extends Cubit<SourceState> {
+   late final SourcesRepositort repositort;
+  
+  SourceViewModel() : super(SourceInitial()){
+    repositort = SourcesRepositort(ServiceLocator.sourcesDataSource);
+  }
+  Future <void> getSources(String categoryId)async{
+    emit(GetSourcesLoading());
+    try{
+      final sources = await repositort.getSources(categoryId);
+      emit(GetSourcesSuccess(sources));
+    }catch(error){
+      emit(GetSourcesError(error.toString()));
+    }
+  }
+}
+
+/*class SourceViewModel with ChangeNotifier {
   
   final SourcesRepositort repositort;
   SourceViewModel() 
@@ -29,4 +49,4 @@ class SourceViewModel with ChangeNotifier {
     isloding = false;
     notifyListeners();
   }
-}
+}*/
